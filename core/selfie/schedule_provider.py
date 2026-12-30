@@ -56,6 +56,22 @@ class ActivityType(str, Enum):
     BATHING = "bathing"
     OTHER = "other"
 
+    def __str__(self) -> str:
+        # Python 3.11+ str(Enum) 默认返回 "ActivityType.NAME"；
+        # 宿主/WebUI 若用 str() 序列化配置，再校验时会得到非法枚举值。
+        return str(self.value)
+
+    @classmethod
+    def _missing_(cls, value):  # type: ignore[override]
+        # 兼容已被错误序列化为 "ActivityType.SLEEPING" 的旧配置。
+        if isinstance(value, str) and value.startswith("ActivityType."):
+            name = value.split(".", 1)[1]
+            member = cls.__members__.get(name)
+            if member is not None:
+                return member
+        return None
+
+
 
 @dataclass
 class ActivityInfo:
